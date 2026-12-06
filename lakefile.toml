@@ -1,0 +1,12 @@
+name = "qd-special-vol7-lean"
+version = "1.0.0"
+defaultTargets = ["QdVol7Core", "qd_vol7_audit"]
+
+[[lean_lib]]
+name = "QdVol7Core"
+globs = ["QdVol7Core.*"]
+
+[[lean_exe]]
+name = "qd_vol7_audit"
+root = "QdVol7Audit"
+supportInterpreter = true

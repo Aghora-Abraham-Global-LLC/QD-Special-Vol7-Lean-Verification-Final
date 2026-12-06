@@ -1,0 +1,36 @@
+name: QD Vol. VII Lean 4.36.0 Kernel Audit CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  lean-kernel-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS integrity
+        run: |
+          if [ -f SHA256SUMS ]; then
+            sha256sum -c SHA256SUMS
+          fi
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+
+      - name: Build and run QdVol7Audit
+        run: |
+          lake build
+          lake exe qd_vol7_audit
+
+      - name: Enforce zero-sorry KERNEL_ONLY manifest
+        run: |
+          python3 -c 'import json; d = json.load(open("generated/proof-manifest.json", encoding="utf-8")); assert d["status"] == "PASS" and d["totalTheorems"] > 0 and d["kernelOnly"] == d["totalTheorems"] and d["satCert"] == 0 and d["sorryCount"] == 0 and d["otherAxioms"] == 0; print(f"CI PASS: {d[\"kernelOnly\"]}/{d[\"totalTheorems\"]} KERNEL_ONLY")'
