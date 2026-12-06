@@ -35,4 +35,4 @@ jobs:
 
       - name: Enforce zero-sorry KERNEL_ONLY manifest
         run: |
-          python3 -c 'import json; d = json.load(open("generated/proof-manifest.json", encoding="utf-8")); assert d["status"] == "PASS" and d["totalTheorems"] > 0 and d["kernelOnly"] == d["totalTheorems"] and d["satCert"] == 0 and d["sorryCount"] == 0 and d["otherAxioms"] == 0; print(f"CI PASS: {d[\"kernelOnly\"]}/{d[\"totalTheorems\"]} KERNEL_ONLY")'
+          python3 -c 'import json; d = json.load(open("generated/proof-manifest.json", encoding="utf-8")); assert d["status"] == "PASS" and d["totalTheorems"] > 0 and d["kernelOnly"] == d["totalTheorems"] and d["satCert"] == 0 and d["sorryCount"] == 0 and d["otherAxioms"] == 0; print("CI PASS:", str(d["kernelOnly"]) + "/" + str(d["totalTheorems"]), "KERNEL_ONLY")'
